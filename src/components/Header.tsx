@@ -1,5 +1,5 @@
 
-import {useState, useRef, useEffect} from 'react';
+import {useState, useEffect} from 'react';
 import {Link, NavLink, useNavigate} from 'react-router-dom';
 import {useAppDispatch, useAppSelector} from '../redux/store';
 import {toggleTheme} from '../redux/slices/themeSlice';
@@ -66,6 +66,22 @@ export default function Header() {
                             </div>
                         </div>
                     </Link>
+
+                    {/* Form tìm kiếm */}
+                    <form onSubmit={handleSearch} className="d-none d-md-flex flex-grow-1 mx-3" style={{maxWidth: 320}}>
+                        <div className="input-group input-group-sm">
+                            <input
+                                type="text"
+                                className="form-control"
+                                placeholder="Tìm kiếm tin tức..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                            />
+                            <button className="btn btn-outline-light" type="submit">
+                                <i className="fa-solid fa-magnifying-glass"/>
+                            </button>
+                        </div>
+                    </form>
 
                     {/*actions phải */}
                     <div className="d-flex align-items-center gap-2 ms-auto flex-shrink-0">
