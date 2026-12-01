@@ -33,7 +33,7 @@ function CompactCard({ article }: { article: NewsArticle }) {
     const title = decodeHTML(article.title);
     return (
         <Link
-            to={`/news/${encodeURIComponent(article.id)}`}
+            to={article.link}
             className="sidebar-news-item d-block text-decoration-none"
         >
             <div className="d-flex gap-2">
@@ -92,7 +92,7 @@ export default function NewsCard({ article, compact = false }: NewsCardProps) {
                 {/* Tiêu đề */}
                 <h6 className="card-title fw-bold mb-2" style={{ lineHeight: '1.45' }}>
                     <Link
-                        to={`/news/${encodeURIComponent(article.id)}`}
+                        to={article.link}
                         className="text-decoration-none text-dark stretched-link"
                     >
                         {cleanTitle}

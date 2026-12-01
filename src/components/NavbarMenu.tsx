@@ -36,14 +36,19 @@ export default function NavbarMenu({ category }: NavbarMenuProps) {
             <div className="row">
 
                 <div className="col-lg-4 border-end ">
-                    <h6 className="text-dark mb-3">{category.name}</h6>
+                    <NavLink
+                        to={category.link}
+                        className="hover text-dark mb-3 text-decoration-none fw-bold fs-5"
+                    >
+                        {category.name}
+                    </NavLink>
 
                     <div className="row row-cols-2 g-1">
                         {category.items.map((item, index) => (
                             <div className="col" key={index}>
                                 <NavLink
                                     to={item.link}
-                                    className="text-dark text-decoration-none small"
+                                    className="hover text-dark text-decoration-none small"
                                 >
                                     {item.name}
                                 </NavLink>
@@ -85,7 +90,7 @@ export default function NavbarMenu({ category }: NavbarMenuProps) {
                                             className="img-fluid w-100 rounded"
                                         />
 
-                                        <p className="text-dark small mt-2 mb-0">
+                                        <p className="hover text-dark small mt-2 mb-0">
                                             {article.title}
                                         </p>
                                     </a>
