@@ -4,7 +4,7 @@
     import MainHeaderMenu from "../components/MainHeaderMenu.tsx";
     import {useState} from "react";
     import NavBar from "../components/NavBar.tsx";
-
+    import "../assets/css/styles.css"
     export default function Layout() {
         const [isOpenMenu, setIsOpenMenu] = useState(false);
         return (

@@ -22,7 +22,7 @@ export default function NavBar() {
                 className="container position-relative"
                 onMouseLeave={() => setHoveredCategory(null)}
             >
-                <div className="d-flex align-items-center gap-3 overflow-auto flex-nowrap px-4">
+                <div className="hide-scroll d-flex align-items-center gap-3 overflow-auto flex-nowrap px-4">
                     <NavLink
                         to="/"
                         end
@@ -38,9 +38,9 @@ export default function NavBar() {
                             to={category.link}
                             onMouseEnter={() => setHoveredCategory(category.id)}
                             className={({ isActive }) =>
-                                `text-decoration-none fw-semibold small py-3 flex-shrink-0 ${
+                                `hover text-decoration-none fw-semibold small py-3 flex-shrink-0 ${
                                     isActive || hoveredCategory === category.id
-                                        ? "text-primary border-bottom border-2 border-primary"
+                                        ? "text-primary"
                                         : "text-dark"
                                 }`
                             }
