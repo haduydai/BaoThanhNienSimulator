@@ -30,5 +30,30 @@ function MainLayout({ children }: { children: React.ReactNode }) {
       </div>
   );
 }
+// Layout full-width (không có Sidebar)
+function FullLayout({ children }: { children: React.ReactNode }) {
+  return (
+      <div className="container py-4">
+        {children}
+      </div>
+  );
+}
+
+// App Shell
+function AppShell({ children }: { children: React.ReactNode }) {
+  const themeMode = useAppSelector((s) => s.theme.mode);
+
+  return (
+      <div className={`app-wrapper theme-${themeMode}`} data-bs-theme={themeMode}>
+        <TopHeader />
+        <Header />
+        <main className="app-main">
+          {children}
+        </main>
+        <Footer />
+      </div>
+  );
+}
+
 
 
