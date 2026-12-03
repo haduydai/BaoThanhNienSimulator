@@ -13,47 +13,101 @@ import Bookmark   from './pages/Bookmark';
 
 import './App.css';
 
-// Layout 2 cột: Nội dung chính + Sidebar
+// Layout 2 cột: Nội dung chính+ Sidebar
 function MainLayout({ children }: { children: React.ReactNode }) {
-  return (
-      <div className="container py-4">
-        <div className="row g-4">
-          {/* Nội dung trang */}
-          <div className="col-12 col-lg-8">
-            {children}
-          </div>
-          {/* Sidebar cột phụ */}
-          <div className="col-12 col-lg-4">
-            <Sidebar />
-          </div>
+    return (
+        <div className="container py-4">
+            <div className="row g-4">
+                {/* Nội dung trang */}
+                <div className="col-12 col-lg-8">
+                    {children}
+                </div>
+                {/* Sidebar cột phụ */}
+                <div className="col-12 col-lg-4">
+                    <Sidebar />
+                </div>
+            </div>
         </div>
-      </div>
-  );
+    );
 }
-// Layout full-width (không có Sidebar)
+
+// Layout: (không có Sidebar)
 function FullLayout({ children }: { children: React.ReactNode }) {
-  return (
-      <div className="container py-4">
-        {children}
-      </div>
-  );
+    return (
+        <div className="container py-4">
+            {children}
+        </div>
+    );
 }
 
 // App Shell
 function AppShell({ children }: { children: React.ReactNode }) {
-  const themeMode = useAppSelector((s) => s.theme.mode);
+    const themeMode = useAppSelector((s) => s.theme.mode);
 
-  return (
-      <div className={`app-wrapper theme-${themeMode}`} data-bs-theme={themeMode}>
-        <TopHeader />
-        <Header />
-        <main className="app-main">
-          {children}
-        </main>
-        <Footer />
-      </div>
-  );
+    return (
+        <div className={`app-wrapper theme-${themeMode}`} data-bs-theme={themeMode}>
+            <TopHeader />
+            <Header />
+            <main className="app-main">
+                {children}
+            </main>
+            <Footer />
+        </div>
+    );
 }
 
+// App Root
+export default function App() {
+    return (
+        <BrowserRouter>
+            <AppShell>
+                <Routes>
 
+                    {/* Trang chủ – layout 2 cột */}
+                    <Route
+                        path="/"
+                        element={
+                            <MainLayout>
+                                <Home />
+                            </MainLayout>
+                        }
+                    />
 
+                    {/* Trang chuyên mục – layout 2 cột */}
+                    <Route
+                        path="/category/:slug"
+                        element={
+                            <MainLayout>
+                                <Category />
+                            </MainLayout>
+                        }
+                    />
+
+                    {/* Trang chi tiết bài báo – full width, không sidebar */}
+                    <Route
+                        path="/news/:id"
+                        element={
+                            <FullLayout>
+                                <NewsDetail />
+                            </FullLayout>
+                        }
+                    />
+
+                    {/* Trang tin đã lưu – full width */}
+                    <Route
+                        path="/bookmarks"
+                        element={
+                            <FullLayout>
+                                <Bookmark />
+                            </FullLayout>
+                        }
+                    />
+
+                    {/* 404 → về trang chủ */}
+                    <Route path="*" element={<Navigate to="/" replace />} />
+
+                </Routes>
+            </AppShell>
+        </BrowserRouter>
+    );
+}
