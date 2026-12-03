@@ -1,8 +1,34 @@
-import {RouterProvider} from "react-router-dom";
-import {router} from "./route/Router.tsx";
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { useAppSelector } from './redux/store';
+// Layout components
+import TopHeader from './components/TopHeader';
+import Header    from './components/Header';
+import Footer    from './components/Footer';
+import Sidebar   from './components/Sidebar';
+// Pages
+import Home       from './pages/Home';
+import Category   from './pages/Category';
+import NewsDetail from './pages/NewsDetail';
+import Bookmark   from './pages/Bookmark';
 
-function App() {
-  return <RouterProvider router = {router}/>
+import './App.css';
+
+// Layout 2 cột: Nội dung chính + Sidebar
+function MainLayout({ children }: { children: React.ReactNode }) {
+  return (
+      <div className="container py-4">
+        <div className="row g-4">
+          {/* Nội dung trang */}
+          <div className="col-12 col-lg-8">
+            {children}
+          </div>
+          {/* Sidebar cột phụ */}
+          <div className="col-12 col-lg-4">
+            <Sidebar />
+          </div>
+        </div>
+      </div>
+  );
 }
 
-export default App
+
