@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, NavLink } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../redux/store';
 import { fetchNewsByCategory } from '../redux/slices/newsSlice';
 import { CATEGORY_LABELS, RSS_FEEDS } from '../services/rssService';
@@ -8,12 +8,19 @@ import NewsCard from '../components/NewsCard';
 const PAGE_SIZE = 12;
 
 export default function Category() {
-    const { slug = '' }  = useParams<{ slug: string }>();
+    const { categorySlug = '', subCategorySlug = '' } = useParams<{
+        categorySlug: string;
+        subCategorySlug?: string;
+    }>();
     const dispatch        = useAppDispatch();
     const { articles, isLoading, isError, errorMessage } =
         useAppSelector((s) => s.news);
 
     const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+
+    const categories = useAppSelector((s) => s.categories.categories);
+    const currentCategory = categories.find((cat) => cat.link === `/${categorySlug}`);
+    const slug = subCategorySlug ? `${categorySlug}/${subCategorySlug}` : categorySlug;
 
     // Khi slug thay đổi: fetch mới → reset phân trang
     useEffect(() => {
@@ -22,7 +29,8 @@ export default function Category() {
         dispatch(fetchNewsByCategory(slug));
     }, [dispatch, slug]);
 
-    const categoryLabel = CATEGORY_LABELS[slug] ?? 'Chuyên mục';
+    const categoryLabel =
+        CATEGORY_LABELS[slug] ?? currentCategory?.name ?? 'Chuyên mục';
     const displayed     = articles.slice(0, visibleCount);
     const hasMore       = visibleCount < articles.length;
     // Slug không tồn tại
@@ -66,12 +74,32 @@ export default function Category() {
         );
     }
     return (
-        <>
-            {/* Section header */}
-            <div className="section-header mb-4">
-                <i className="fa-solid fa-layer-group me-2" />
-                {categoryLabel}
-            </div>
+        <div className="bg-white">
+            {currentCategory && (
+                <div className="mb-4 text-start">
+                    <div className="border-bottom border-2 border-primary pb-2 mb-2">
+                        <Link to={currentCategory.link} className="text-decoration-none">
+                            <h1 className="fw-bold m-0 fs-2 text-dark px-4">{currentCategory.name}</h1>
+                        </Link>
+                    </div>
+
+                    {currentCategory.items?.length > 0 && (
+                        <div className="hide-scroll d-flex gap-3 border-bottom pb-2 overflow-auto text-nowrap px-4">
+                            {currentCategory.items.map((subItem, idx) => (
+                                <NavLink
+                                    key={idx}
+                                    to={subItem.link}
+                                    className={({ isActive }) =>
+                                        `hover text-decoration-none ${isActive ? 'text-primary fw-semibold' : 'text-secondary'}`
+                                    }
+                                >
+                                    {subItem.name}
+                                </NavLink>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            )}
 
             {/* Đang tải lại */}
             {isLoading && articles.length > 0 && (
@@ -84,7 +112,7 @@ export default function Category() {
             {/* Grid */}
             {displayed.length > 0 ? (
                 <>
-                    <div className="row g-3">
+                    <div className="row g-3 px-4">
                         {displayed.map((article) => (
                             <div key={article.id} className="col-12 col-sm-6 col-xl-4">
                                 <NewsCard article={article} />
@@ -113,6 +141,6 @@ export default function Category() {
                     </div>
                 )
             )}
-        </>
+        </div>
     );
 }
