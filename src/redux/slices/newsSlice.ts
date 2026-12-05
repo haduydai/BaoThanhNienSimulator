@@ -1,7 +1,9 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import { fetchMultipleFeeds, fetchRssFeed, type NewsArticle } from '../../services/rssService';
+import { fetchMultipleFeeds, fetchRssFeed,isMatchingArticle, getFallbackArticles, type NewsArticle } from '../../services/rssService';
 
 interface NewsState {
+    selectedArticle: NewsArticle | null;
+    isFetchingArticle: boolean;
     articles: NewsArticle[];
     isLoading: boolean;
     isError: boolean;
@@ -14,6 +16,8 @@ interface NewsState {
 }
 
 const initialState: NewsState = {
+    selectedArticle: null,
+    isFetchingArticle: false,
     articles: [],
     isLoading: false,
     isError: false,
