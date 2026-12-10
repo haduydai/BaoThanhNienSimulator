@@ -1,7 +1,9 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import { fetchMultipleFeeds, fetchRssFeed, type NewsArticle } from '../../services/rssService';
+import { fetchMultipleFeeds, fetchRssFeed,isMatchingArticle, getFallbackArticles, type NewsArticle } from '../../services/rssService';
 
 interface NewsState {
+    selectedArticle: NewsArticle | null;
+    isFetchingArticle: boolean;
     articles: NewsArticle[];
     isLoading: boolean;
     isError: boolean;
@@ -14,6 +16,8 @@ interface NewsState {
 }
 
 const initialState: NewsState = {
+    selectedArticle: null,
+    isFetchingArticle: false,
     articles: [],
     isLoading: false,
     isError: false,
@@ -48,7 +52,62 @@ export const fetchHomeNews = createAsyncThunk<NewsArticle[], string[] | undefine
         }
     }
 );
+export const fetchArticleById = createAsyncThunk<
+    NewsArticle | null,
+    string,
+    { rejectValue: string
 
+    }
+>(
+    'news/fetchArticleById',
+    async (targetId, { getState, dispatch, rejectWithValue }) => {
+        try {
+            const state = getState() as { news: NewsState };
+
+            //Tìm trong danh sách đã tải
+            const existing = state.news.articles.find((a) => isMatchingArticle(a, targetId));
+            if (existing) return existing;
+
+            // ỗng tải lại  trang chủ
+            const homeAction = await dispatch(fetchHomeNews());
+            const homeArticles = (homeAction.payload as NewsArticle[]) || [];
+            const foundInHome = homeArticles.find((a) => isMatchingArticle(a, targetId));
+            if (foundInHome) return foundInHome;
+
+            // thử tải theo chuyên mục hoặc tạo bài tạm  nếu targetId là URL thanhnien.vn
+            const decoded = decodeURIComponent(targetId);
+            if (decoded.startsWith('http')) {
+                try {
+                    const parsedUrl = new URL(decoded);
+                    const categorySlug = parsedUrl.pathname.split('/')[1] || 'thoi-su';
+                    const catAction = await dispatch(fetchNewsByCategory(categorySlug));
+                    const catArticles = (catAction.payload as NewsArticle[]) || [];
+                    const foundInCat = catArticles.find((a) => isMatchingArticle(a, targetId));
+                    if (foundInCat) return foundInCat;
+                } catch {
+                    // không parse được URL
+                }
+
+                return {
+                    id: decoded,
+                    title: 'Tin tức Báo Thanh Niên',
+                    link: decoded,
+                    pubDate: new Date().toISOString(),
+                    description: '',
+                    thumbnail: '',
+                    category: 'thoi-su',
+                };
+            }
+
+            //fallback
+            const fallbackArticles = getFallbackArticles('thoi-su');
+            return fallbackArticles.find((a) => isMatchingArticle(a, targetId)) ?? null;
+        } catch (error) {
+            const msg = error instanceof Error ? error.message : 'Lỗi tải bài viết';
+            return rejectWithValue(msg);
+        }
+    }
+);
 const newsSlice = createSlice({
     name: 'news',
     initialState,
@@ -118,6 +177,25 @@ const newsSlice = createSlice({
                 if (action.payload) {
                     state.menuErrors[slug] = action.payload;
                 }
+            })
+            .addCase(fetchArticleById.pending, (state) => {
+                state.isFetchingArticle = true;
+                state.isError = false;
+                state.errorMessage = null;
+            })
+            .addCase(fetchArticleById.fulfilled, (state, action) => {
+                state.isFetchingArticle = false;
+                state.selectedArticle = action.payload;
+                if (action.payload) {
+                    const exists = state.articles.some((a) => isMatchingArticle(a, action.payload!.id));
+                    if (!exists) {
+                        state.articles.push(action.payload);
+                    }
+                }
+            })
+            .addCase(fetchArticleById.rejected, (state, action) => {
+                state.isFetchingArticle = false;
+                state.errorMessage = action.payload ?? 'Không tìm thấy bài viết';
             });
 
     },
