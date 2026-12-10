@@ -188,7 +188,51 @@
 }
 
 /* Dark mode (Bootstrap) */
-[data-bs-theme="dark"] .news-card {
+[data-bs-theme="dark"] {
+  --text: #adb5bd;
+  --text-h: #f3f4f6;
+  --bg: #121218;
+  --border: #2e303a;
+}
+
+[data-bs-theme="dark"] .app-wrapper {
+  background-color: #121218;
+  color: #e4e6eb;
+}
+
+[data-bs-theme="dark"] .bg-white {
+  background-color: #1e1e2e !important;
+  color: #e4e6eb;
+}
+
+[data-bs-theme="dark"] .navbar-tn .bg-white {
+  background-color: #ffffff !important;
+}
+
+[data-bs-theme="dark"] .bg-light {
+  background-color: #181824 !important;
+  color: #e4e6eb;
+}
+
+[data-bs-theme="dark"] .border-light-subtle {
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+[data-bs-theme="dark"] .text-dark:not(.bg-warning):not(.bg-info) {
+  color: #e4e6eb !important;
+}
+
+[data-bs-theme="dark"] .text-secondary {
+  color: #adb5bd !important;
+}
+
+[data-bs-theme="dark"] .btn-outline-dark {
+  color: #e4e6eb;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+[data-bs-theme="dark"] .news-card,
+[data-bs-theme="dark"] .sidebar-widget {
   background-color: #1e1e2e;
   color: #e0e0e0;
 }
@@ -212,6 +256,14 @@
 [data-bs-theme="dark"] .top-header-bar {
   background-color: #111 !important;
   color: #bbb !important;
+}
+
+.hover-bg:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+[data-bs-theme="dark"] .hover-bg:hover {
+  background-color: rgba(255, 255, 255, 0.08);
 }
 
 /* Loading Spinner overlay */
