@@ -9,6 +9,7 @@ interface NewsState {
     isError: boolean;
     errorMessage: string | null;
     currentCategory: string;
+    activeRequestId: string | null;
 
     menuArticles: Record<string, NewsArticle[]>;
     menuLoading: string[];
@@ -23,6 +24,7 @@ const initialState: NewsState = {
     isError: false,
     errorMessage: null,
     currentCategory: 'trang-chu',
+    activeRequestId: null,
 
     menuArticles: {},
     menuLoading: [],
@@ -128,30 +130,41 @@ const newsSlice = createSlice({
                 state.isError = false;
                 state.errorMessage = null;
                 state.currentCategory = action.meta.arg;
+                state.activeRequestId = action.meta.requestId;
+                state.articles = [];
             })
             .addCase(fetchNewsByCategory.fulfilled, (state, action) => {
+                if (state.activeRequestId !== action.meta.requestId) return;
                 state.isLoading = false;
                 state.articles = action.payload;
+                state.activeRequestId = null;
             })
             .addCase(fetchNewsByCategory.rejected, (state, action) => {
+                if (state.activeRequestId !== action.meta.requestId) return;
                 state.isLoading = false;
                 state.isError = true;
                 state.errorMessage = action.payload ?? 'Không thể tải tin';
+                state.activeRequestId = null;
             })
-            .addCase(fetchHomeNews.pending, (state) => {
+            .addCase(fetchHomeNews.pending, (state, action) => {
                 state.isLoading = true;
                 state.isError = false;
                 state.errorMessage = null;
                 state.currentCategory = 'trang-chu';
+                state.activeRequestId = action.meta.requestId;
             })
             .addCase(fetchHomeNews.fulfilled, (state, action) => {
+                if (state.activeRequestId !== action.meta.requestId) return;
                 state.isLoading = false;
                 state.articles = action.payload;
+                state.activeRequestId = null;
             })
             .addCase(fetchHomeNews.rejected, (state, action) => {
+                if (state.activeRequestId !== action.meta.requestId) return;
                 state.isLoading = false;
                 state.isError = true;
                 state.errorMessage = action.payload ?? 'Không thể tải tin trang chủ';
+                state.activeRequestId = null;
             })
             .addCase(fetchNavbarMenuNews.pending, (state, action) => {
                 const slug = action.meta.arg;

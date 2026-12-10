@@ -334,7 +334,8 @@ async function fetchXmlString(slug: string): Promise<string> {
 
     // Tầng 1: Vite Proxy (/api-tn-rss/rss/...)
     try {
-        const localProxyUrl = `/api-tn-rss/rss/${slug === 'trang-chu' ? 'home' : slug}.rss`;
+        const feedPath = new URL(originalUrl).pathname;
+        const localProxyUrl = `/api-tn-rss${feedPath}`;
         const res = await fetch(localProxyUrl, { signal: AbortSignal.timeout(4000) });
         if (res.ok) {
             const text = await res.text();
@@ -389,16 +390,8 @@ async function fetchXmlString(slug: string): Promise<string> {
 
  // Fetch RSS cho 1 Feedc cụ thể
 export async function fetchRssFeed(categorySlug: string): Promise<NewsArticle[]> {
-    try {
-        const xml = await fetchXmlString(categorySlug);
-        const articles = parseXmlToArticles(xml, categorySlug);
-        if (articles.length > 0) return articles;
-    } catch (err) {
-        console.warn(`[rssService] Lỗi tải tin ${categorySlug}:`, err);
-    }
-
-    // tải thất bại hoặc rỗng->trả về dữ liệu mẫu thực tế dự phòng
-    return getFallbackArticles(categorySlug);
+    const xml = await fetchXmlString(categorySlug);
+    return parseXmlToArticles(xml, categorySlug);
 }
  //fetch tổng hợp nhiều chuyên mục (cho Trang chủ)
 export async function fetchMultipleFeeds(
@@ -406,7 +399,8 @@ export async function fetchMultipleFeeds(
 ): Promise<NewsArticle[]> {
     //có trang-chu ưu tiên tải feed trang-chu
     if (categorySlugs.includes('trang-chu')) {
-        const homeArticles = await fetchRssFeed('trang-chu');
+        const [homeResult] = await Promise.allSettled([fetchRssFeed('trang-chu')]);
+        const homeArticles = homeResult.status === 'fulfilled' ? homeResult.value : [];
         if (homeArticles.length >= 10) {
             return homeArticles;
         }

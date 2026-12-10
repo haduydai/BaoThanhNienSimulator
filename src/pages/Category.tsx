@@ -8,29 +8,32 @@ import NewsCard from '../components/NewsCard';
 const PAGE_SIZE = 12;
 
 export default function Category() {
-    const { categorySlug = '', subCategorySlug = '' } = useParams<{
-        categorySlug: string;
-        subCategorySlug?: string;
-    }>();
+    const { slug = '' } = useParams<{ slug: string }>();
     const dispatch        = useAppDispatch();
-    const { articles, isLoading, isError, errorMessage } =
+    const {
+        articles: loadedArticles,
+        isLoading,
+        isError,
+        errorMessage,
+        currentCategory,
+    } =
         useAppSelector((s) => s.news);
 
-    const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+    const [pagination, setPagination] = useState({ slug, visibleCount: PAGE_SIZE });
+    const visibleCount = pagination.slug === slug ? pagination.visibleCount : PAGE_SIZE;
 
     const categories = useAppSelector((s) => s.categories.categories);
-    const currentCategory = categories.find((cat) => cat.link === `/${categorySlug}`);
-    const slug = subCategorySlug ? `${categorySlug}/${subCategorySlug}` : categorySlug;
+    const currentCategoryInfo = categories.find((cat) => cat.link === `/${slug}`);
+    const articles = currentCategory === slug ? loadedArticles : [];
 
     // Khi slug thay đổi: fetch mới → reset phân trang
     useEffect(() => {
         if (!RSS_FEEDS[slug]) return;
-        setVisibleCount(PAGE_SIZE);
         dispatch(fetchNewsByCategory(slug));
     }, [dispatch, slug]);
 
     const categoryLabel =
-        CATEGORY_LABELS[slug] ?? currentCategory?.name ?? 'Chuyên mục';
+        CATEGORY_LABELS[slug] ?? currentCategoryInfo?.name ?? 'Chuyên mục';
     const displayed     = articles.slice(0, visibleCount);
     const hasMore       = visibleCount < articles.length;
     // Slug không tồn tại
@@ -45,7 +48,7 @@ export default function Category() {
     }
 
     // Loading
-    if (isLoading && articles.length === 0) {
+    if ((!currentCategory || currentCategory !== slug) || (isLoading && articles.length === 0)) {
         return (
             <div className="loading-overlay">
                 <div className="spinner-border text-danger" style={{ width: 48, height: 48 }} role="status" />
@@ -75,17 +78,17 @@ export default function Category() {
     }
     return (
         <div className="bg-white">
-            {currentCategory && (
+            {currentCategoryInfo && (
                 <div className="mb-4 text-start">
                     <div className="border-bottom border-2 border-primary pb-2 mb-2">
-                        <Link to={currentCategory.link} className="text-decoration-none">
-                            <h1 className="fw-bold m-0 fs-2 text-dark px-4">{currentCategory.name}</h1>
+                        <Link to={currentCategoryInfo.link} className="text-decoration-none">
+                            <h1 className="fw-bold m-0 fs-2 text-dark px-4">{currentCategoryInfo.name}</h1>
                         </Link>
                     </div>
 
-                    {currentCategory.items?.length > 0 && (
+                    {currentCategoryInfo.items?.length > 0 && (
                         <div className="hide-scroll d-flex gap-3 border-bottom pb-2 overflow-auto text-nowrap px-4">
-                            {currentCategory.items.map((subItem, idx) => (
+                            {currentCategoryInfo.items.map((subItem, idx) => (
                                 <NavLink
                                     key={idx}
                                     to={subItem.link}
@@ -125,7 +128,10 @@ export default function Category() {
                         <div className="text-center mt-4">
                             <button
                                 className="btn btn-outline-danger px-5"
-                                onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
+                                onClick={() => setPagination((current) => ({
+                                    slug,
+                                    visibleCount: (current.slug === slug ? current.visibleCount : PAGE_SIZE) + PAGE_SIZE,
+                                }))}
                             >
                                 <i className="fa-solid fa-plus me-2" />
                                 Xem thêm ({articles.length - visibleCount} bài còn lại)

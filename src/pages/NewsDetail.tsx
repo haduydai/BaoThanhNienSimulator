@@ -139,7 +139,7 @@ function NewsDetailContent({ id }: { id: string }) {
     // Đang nạp metadata bài viết (khi F5 hoặc vào thẳng URL)
     if (!article && (isFetchingArticle || !fetchAttempted)) {
         return (
-            <div style={{ maxWidth: 840, margin: '0 auto' }} className="py-4">
+            <div style={{ maxWidth: 840, margin: '0 auto' }} className="news-detail-page py-4">
                 <div className="placeholder-glow mb-4">
                     <span className="placeholder col-3 py-2 rounded mb-3 d-block bg-danger opacity-50" />
                     <span className="placeholder col-12 py-3 rounded mb-2 d-block bg-secondary opacity-25" />
@@ -160,7 +160,7 @@ function NewsDetailContent({ id }: { id: string }) {
     //không tìm thấy bài viết sau khi đã thử fetch
     if (!article) {
         return (
-            <div className="text-center py-5">
+            <div className="news-detail-page text-center py-5">
                 <i className="fa-regular fa-newspaper text-muted fa-4x mb-4 d-block" />
                 <h5 className="text-muted mb-3">Không tìm thấy bài viết</h5>
                 <p className="text-muted small mb-4">
@@ -209,7 +209,7 @@ function NewsDetailContent({ id }: { id: string }) {
     const categoryRoute = parentSlug === 'trang-chu' ? '/' : `/category/${parentSlug}`;
 
     return (
-        <div style={{ maxWidth: 840, margin: '0 auto' }}>
+        <div style={{ maxWidth: 840, margin: '0 auto' }} className="news-detail-page">
             {/* Breadcrumb */}
             <nav aria-label="breadcrumb" className="mb-3">
                 <ol className="breadcrumb flex-wrap">
@@ -314,7 +314,7 @@ function NewsDetailContent({ id }: { id: string }) {
             )}
 
             {/* Nguồn tham khảo & nút điều hướng */}
-            <div className="d-flex flex-wrap align-items-center justify-content-between p-3 bg-body-tertiary rounded mb-5 border gap-2">
+            <div className="news-detail-source d-flex flex-wrap align-items-center justify-content-between p-3 bg-body-tertiary rounded mb-5 border gap-2">
                 <span className="text-muted small">
                     <i className="fa-solid fa-newspaper me-1 text-danger" />
                     Nguồn tin: <strong>Báo Thanh Niên</strong>

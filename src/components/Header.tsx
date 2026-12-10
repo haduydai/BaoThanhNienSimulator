@@ -1,6 +1,4 @@
-
-import {useState, useRef, useEffect} from 'react';
-import {Link, NavLink, useNavigate} from 'react-router-dom';
+import {Link, NavLink} from 'react-router-dom';
 import {useAppDispatch, useAppSelector} from '../redux/store';
 import {toggleTheme} from '../redux/slices/themeSlice';
 import {CATEGORY_LABELS} from '../services/rssService';
@@ -13,33 +11,8 @@ const NAV_CATEGORIES = [
 
 export default function Header() {
     const dispatch = useAppDispatch();
-    const navigate = useNavigate();
     const themeMode = useAppSelector((s) => s.theme.mode);
     const bookmarks = useAppSelector((s) => s.bookmark.bookmarks);
-
-    const [searchQuery, setSearchQuery] = useState('');
-    const [menuOpen, setMenuOpen] = useState(false);
-
-
-    // khi click ra ngoài->Đóng menu
-    useEffect(() => {
-        const handler = (e: MouseEvent) => {
-            const target = e.target as HTMLElement;
-            if (!target.closest('.navbar')) setMenuOpen(false);
-        };
-        document.addEventListener('mousedown', handler);
-        return () => document.removeEventListener('mousedown', handler);
-    }, []);
-
-    const handleSearch = (e: React.FormEvent) => {
-        e.preventDefault();
-        const q = searchQuery.trim();
-        if (!q) return;
-        // Điều hướng về trang chủ(sài query string)
-        navigate(`/?q=${encodeURIComponent(q)}`);
-        setSearchQuery('');
-        setMenuOpen(false);
-    };
 
     const isDark = themeMode === 'dark';
 
@@ -99,15 +72,6 @@ export default function Header() {
                                 </span>
                             )}
                         </Link>
-
-                        <button
-                            className="navbar-toggler btn btn-sm btn-light d-md-none"
-                            type="button"
-                            onClick={() => setMenuOpen(!menuOpen)}
-                            aria-label="Menu"
-                        >
-                            <i className={`fa-solid ${menuOpen ? 'fa-xmark' : 'fa-bars'}`}/>
-                        </button>
                     </div>
                 </div>
             </div>
@@ -120,8 +84,7 @@ export default function Header() {
                     borderColor: 'rgba(0,0,0,0.08) !important',
                 }}
             >
-                {/* Desktop: thanh ngang */}
-                <div className="container d-none d-md-flex category-nav">
+                <div className="container d-flex category-nav">
                     <NavLink
                         to="/"
                         end
@@ -137,30 +100,6 @@ export default function Header() {
                             to={`/category/${slug}`}
                             className={({isActive}) =>
                                 `nav-link fw-semibold ${isActive ? 'active text-danger' : ''}`
-                            }
-                        >
-                            {CATEGORY_LABELS[slug]}
-                        </NavLink>
-                    ))}
-                </div>
-                <div className="d-flex flex-wrap gap-1">
-                    <NavLink
-                        to="/"
-                        end
-                        onClick={() => setMenuOpen(false)}
-                        className={({isActive}) =>
-                            `btn btn-sm ${isActive ? 'btn-danger' : 'btn-outline-secondary'}`
-                        }
-                    >
-                        Trang chủ
-                    </NavLink>
-                    {NAV_CATEGORIES.map((slug) => (
-                        <NavLink
-                            key={slug}
-                            to={`/category/${slug}`}
-                            onClick={() => setMenuOpen(false)}
-                            className={({isActive}) =>
-                                `btn btn-sm ${isActive ? 'btn-danger' : 'btn-outline-secondary'}`
                             }
                         >
                             {CATEGORY_LABELS[slug]}
