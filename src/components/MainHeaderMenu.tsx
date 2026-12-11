@@ -74,7 +74,7 @@ export default function MainHeaderMenu({ isOpen, onClose }: MegaMenuProps) {
                                 key={item.id}
                                 className="d-flex align-items-center border text-dark text-decoration-none"
                             >
-                                <span className="d-flex justify-content-center align-items-center border-end text-primary"
+                                <span className="d-flex justify-content-center align-items-center border-end text-danger"
                                       style={{ width: "40px", height: "40px" }}
                                 >
                                     <i className={`fa-solid ${item.icon}`}></i>

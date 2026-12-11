@@ -12,6 +12,8 @@ import NewsDetail from './pages/NewsDetail';
 import Bookmark   from './pages/Bookmark';
 
 import './App.css';
+import MainHeaderMenu from "./components/MainHeaderMenu.tsx";
+import {useState} from "react";
 
 // Layout 2 cột: Nội dung chính+ Sidebar
 function MainLayout({ children }: { children: React.ReactNode }) {
@@ -43,15 +45,26 @@ function FullLayout({ children }: { children: React.ReactNode }) {
 // App Shell
 function AppShell({ children }: { children: React.ReactNode }) {
     const themeMode = useAppSelector((s) => s.theme.mode);
-
+    const [isOpenMenu, setIsOpenMenu] = useState(false);
     return (
         <div className={`app-wrapper theme-${themeMode}`} data-bs-theme={themeMode}>
-            <TopHeader />
-            <Header />
-            <main className="app-main">
-                {children}
-            </main>
-            <Footer />
+            <header className="sticky-top bg-white shadow-sm">
+                {isOpenMenu ? (
+                    <MainHeaderMenu
+                        isOpen={isOpenMenu}
+                        onClose={() => setIsOpenMenu(false)}
+                    />
+                ) : (
+                    <>
+                        <TopHeader />
+                        <Header onToggleMenu={() => setIsOpenMenu((prev) => !prev)} />
+                    </>
+                )}
+                <main className="app-main">
+                    {children}
+                </main>
+                <Footer />
+            </header>
         </div>
     );
 }
