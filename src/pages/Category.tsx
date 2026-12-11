@@ -8,7 +8,11 @@ import NewsCard from '../components/NewsCard';
 const PAGE_SIZE = 12;
 
 export default function Category() {
-    const { slug = '' } = useParams<{ slug: string }>();
+    const { categorySlug = '', subCategorySlug = '' } = useParams<{
+        categorySlug: string;
+        subCategorySlug?: string;
+    }>();
+    const slug = subCategorySlug ? `${categorySlug}/${subCategorySlug}` : categorySlug;
     const dispatch        = useAppDispatch();
     const {
         articles: loadedArticles,
@@ -23,7 +27,7 @@ export default function Category() {
     const visibleCount = pagination.slug === slug ? pagination.visibleCount : PAGE_SIZE;
 
     const categories = useAppSelector((s) => s.categories.categories);
-    const currentCategoryInfo = categories.find((cat) => cat.link === `/${slug}`);
+    const currentCategoryInfo = categories.find((cat) => cat.link === `/${categorySlug}`);
     const articles = currentCategory === slug ? loadedArticles : [];
 
     // Khi slug thay đổi: fetch mới → reset phân trang
@@ -81,7 +85,7 @@ export default function Category() {
             {currentCategoryInfo && (
                 <div className="mb-4 text-start">
                     <div className="border-bottom border-2 border-primary pb-2 mb-2">
-                        <Link to={currentCategoryInfo.link} className="text-decoration-none">
+                        <Link to={`/category${currentCategoryInfo.link}`} className="text-decoration-none">
                             <h1 className="fw-bold m-0 fs-2 text-dark px-4">{currentCategoryInfo.name}</h1>
                         </Link>
                     </div>
@@ -91,7 +95,7 @@ export default function Category() {
                             {currentCategoryInfo.items.map((subItem, idx) => (
                                 <NavLink
                                     key={idx}
-                                    to={subItem.link}
+                                    to={`/category${subItem.link}`}
                                     className={({ isActive }) =>
                                         `hover text-decoration-none ${isActive ? 'text-primary fw-semibold' : 'text-secondary'}`
                                     }
