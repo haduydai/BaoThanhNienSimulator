@@ -75,7 +75,16 @@ export default function App() {
 
                     {/* Trang chuyên mục – layout 2 cột */}
                     <Route
-                        path="/category/:slug"
+                        path="/category/:categorySlug"
+                        element={
+                            <MainLayout>
+                                <Category />
+                            </MainLayout>
+                        }
+                    />
+
+                    <Route
+                        path="/category/:categorySlug/:subCategorySlug"
                         element={
                             <MainLayout>
                                 <Category />
