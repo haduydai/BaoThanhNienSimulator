@@ -39,7 +39,7 @@ export default function MainHeaderMenu({ isOpen, onClose }: MegaMenuProps) {
                                 <div>
                                     <h6 className="mb-3">
                                         <a
-                                            href={category.link || "#"}
+                                            href={`/category${category.link}` || "#"}
                                             className="text-dark fw-bold text-decoration-none"
                                         >
                                             {category.name}
@@ -50,7 +50,7 @@ export default function MainHeaderMenu({ isOpen, onClose }: MegaMenuProps) {
                                         {category.items.map((item, index) => (
                                             <li key={`${category.id}-${index}`} className="mb-2">
                                                 <a
-                                                    href={item.link}
+                                                    href={`/category${item.link}`}
                                                     className="text-secondary text-decoration-none small"
                                                 >
                                                     {item.name}
