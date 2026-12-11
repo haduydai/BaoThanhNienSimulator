@@ -9,7 +9,10 @@ const NAV_CATEGORIES = [
     'giai-tri', 'the-thao', 'giao-duc', 'cong-nghe',
 ];
 
-export default function Header() {
+interface MainHeaderProps {
+    onToggleMenu?: () => void;
+}
+export default function Header({ onToggleMenu }: MainHeaderProps) {
     const dispatch = useAppDispatch();
     const themeMode = useAppSelector((s) => s.theme.mode);
     const bookmarks = useAppSelector((s) => s.bookmark.bookmarks);
@@ -21,7 +24,9 @@ export default function Header() {
             {/* -dải đỏ logo + tìm kiếm + actions -*/}
             <div className="navbar-tn py-2">
                 <div className="container d-flex align-items-center gap-3">
-
+                    <button onClick={onToggleMenu} className="btn btn-outline-dark btn-sm">
+                        <i className="fa-solid fa-bars"></i>
+                    </button>
                     {/* Logo + Brand */}
                     <Link to="/" className="text-decoration-none d-flex align-items-center gap-2 flex-shrink-0">
                         <div
